@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>寻迹洛神赋 · 数字博物馆空间评估</title>
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="./assets/index-Bn2TdaDv.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DCQFTT5L.css">
+</head>
+<body>
+  <main data-view="orbit" data-art="on">
+    <canvas id="water" aria-hidden="true"></canvas>
+    <canvas id="viewport" aria-label="首层展厅现状场景" tabindex="0"></canvas>
+    <svg id="overlay" aria-label="展厅与路线"></svg>
+    <header>
+      <button id="menu" class="float icon" aria-label="菜单" title="菜单" aria-controls="tools" aria-expanded="false"><i data-icon="Menu"></i></button>
+      <nav class="float" aria-label="预览视角">
+        <button data-mode="plan" aria-label="平面俯视" title="平面俯视"><i data-icon="Grid2X2"></i>平面</button>
+        <button data-mode="orbit" aria-pressed="true" aria-label="三维俯视" title="三维俯视"><i data-icon="Box"></i>三维</button>
+        <button data-mode="walk" aria-label="第一视角" title="第一视角"><i data-icon="Footprints"></i>漫游</button>
+      </nav>
+      <button id="population" class="float" aria-expanded="false" aria-label="人群仿真" aria-controls="crowdPanel" title="人群仿真"><i data-icon="UsersRound"></i><span>80 人</span></button>
+      <button id="clean" class="float icon" aria-label="隐藏界面" title="隐藏界面 (H)"><i data-icon="EyeOff"></i></button>
+    </header>
+    <aside id="crowdPanel" class="float" aria-label="人群仿真设置" hidden>
+      <div class="control-row"><h2>人群仿真</h2><button id="empty" aria-pressed="false">空馆</button></div>
+      <div class="control-row"><label for="count">目标人数</label><div><input id="count" aria-label="在馆人数" type="number" min="10" max="600" value="80"> 人</div></div>
+      <input id="density" aria-label="调整人数" type="range" min="10" max="600" step="1" value="80">
+      <div class="presets"><button>10</button><button>100</button><button>300</button><button>600</button></div>
+      <div class="control-row run"><button id="run"><i data-icon="Pause"></i>暂停</button><button id="restart" title="从头模拟"><i data-icon="RotateCcw"></i>重置</button>
+        <select id="speed" aria-label="仿真速度"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        <time id="time">00:00</time>
+      </div>
+      <div id="metrics"><div><b id="moving"></b>通行</div><div><b id="viewing"></b>观展</div><div><b id="blocked"></b>受阻</div><div><b id="completed"></b>累计离场</div></div>
+      <div id="balance"></div><div id="social"><button id="conversation" title="跟随一位交谈中的游客"></button><button id="drawing" title="跟随一位正在使用画台的游客"></button><span id="artworks"></span></div><div id="rooms"></div>
+      <small>双击人像或点击交谈、画台人数跟随游客。橙色脚圈表示排队或受阻。</small>
+      <details><summary>仿真假设与限制</summary><p>初始游客分散在馆内。G 离场后从 A 补入，入口满时在馆外等候。按 A → B → C → 回 B → D → E → F → G 参观。C 共用一扇门，优先出厅，分批进入。步速约 0.76–1.32 米/秒，单次停留 8–105 秒。</p><p>交谈与画台操作人数计入观展。等候放行满 2 秒或连续两次每秒净移动不足 0.18 米记为受阻，通行数含短暂停顿。模型参数未经实测校准，仅用于方案比较，不能据此核定容量。</p></details>
+    </aside>
+    <aside id="tools" class="float" aria-label="展馆菜单" hidden>
+      <section class="intro">
+        <div><small>寻迹洛神赋　/　3# 楼</small><h1>一层展馆现状</h1></div>
+        <button id="compass" title="恢复默认朝向" aria-label="恢复默认朝向"><svg id="axis" viewBox="0 0 110 110"></svg></button>
+      </section>
+      <div class="tour">
+        <button id="guide"><i data-icon="Route"></i>参观动线</button>
+        <button id="details"><i data-icon="Box"></i>展项细节</button>
+        <button id="follow"><i data-icon="Play"></i>图上试走</button>
+      </div>
+      <div class="toolbox" role="toolbar" aria-label="视图工具">
+      <button class="icon" id="select" aria-label="浏览" title="浏览" aria-pressed="true"><i data-icon="MousePointer2"></i></button>
+      <button class="icon" id="measure" aria-label="测距" title="在展厅平面测距"><i data-icon="Ruler"></i></button>
+      <div class="split"></div>
+      <button class="icon" id="out" aria-label="缩小" title="缩小"><i data-icon="Minus"></i></button>
+      <button id="percent" title="还原缩放" aria-label="还原缩放">100%</button>
+      <button class="icon" id="in" aria-label="放大" title="放大"><i data-icon="Plus"></i></button>
+      <div class="split"></div>
+      <button class="icon" id="fit" aria-label="重置视图" title="重置视图 (R)"><i data-icon="Scan"></i></button>
+      <button class="icon" id="full" aria-label="全屏" title="全屏"><i data-icon="Maximize"></i></button>
+    </div>
+      <button id="layers" class="fold" aria-expanded="false" aria-controls="options"><i data-icon="Layers"></i>图层<i data-icon="ChevronUp"></i></button>
+      <div id="options" hidden>
+        <button data-layer="quality" title="环境光遮蔽和高光柔化"><i data-icon="Box"></i>精细渲染 · AO</button>
+        <button data-layer="primary"><div class="swatch jade"></div>展墙与柱</button>
+        <button data-layer="exhibits"><i data-icon="Box"></i>现状展项</button>
+        <button data-layer="surroundings"><i data-icon="Grid2X2"></i>首层底图</button>
+        <button data-layer="adjacent"><div class="swatch silver"></div>CAD 线稿</button>
+        <button data-layer="dimension"><i data-icon="MapPin"></i>空间标注</button>
+        <button data-layer="grid"><i data-icon="Route"></i>试走路径</button>
+        <button data-layer="trace"><i data-icon="Route"></i>手绘轨迹</button>
+      </div>
+      <button id="photos" class="fold" aria-expanded="false" aria-controls="catalog"><i data-icon="Images"></i>现场影像<i data-icon="ChevronUp"></i></button>
+      <section id="catalog" hidden><div id="gallery"></div><button id="theatre">小剧场 · 待定位</button></section>
+      <div class="actions">
+        <button id="archive"><i data-icon="FolderOpen"></i>图纸档案</button>
+        <button id="help"><i data-icon="CircleHelp"></i>操作帮助</button>
+      </div>
+      <footer>
+        <div><span id="coords"></span><span id="scale"></span></div>
+        <div id="tips"></div>
+      </footer>
+    </aside>
+    <aside id="compare" hidden>
+      <button id="preview" aria-label="放大对照照片"><img alt="展馆现状"></button>
+      <div><button id="prevRef" aria-label="上张照片">‹</button><span id="refName"></span>
+      <button id="nextRef" aria-label="下张照片">›</button><button id="hideRef" aria-label="隐藏对照照片">×</button></div>
+    </aside>
+    <div id="display" class="float">
+      <button id="realLight" aria-pressed="true" title="展厅灯光、投影色光和实时阴影"><i data-icon="Sun"></i>真实光照<span class="switch"></span></button>
+      <button id="art" aria-pressed="true" title="切换牡丹投影和环幕金色画面"><i data-icon="Sparkles"></i><span>艺术复原</span></button>
+    </div>
+    <button id="backToOverview" class="float" hidden><i data-icon="ChevronUp"></i>返回俯视图</button>
+    <div id="walking">
+      <section id="walkNav" class="float" hidden>
+        <canvas id="minimap" width="560" height="280" aria-label="漫游位置"></canvas>
+        <div id="stations"></div>
+        <div class="walk-actions">
+          <button id="showRef" hidden>现场照片</button>
+          <select id="veil" aria-label="纱幕画面" hidden><option value="0">纱幕 · 轮播</option><option value="1">文字投影</option><option value="2">流光投影</option></select><select id="film" aria-label="环幕画面" hidden><option value="gold">金色光影</option><option value="landscape">山水长卷</option><option value="stars">星空</option></select>
+        </div>
+        <div id="walk-controls">
+      <button data-key="KeyW" aria-label="前进">↑</button><button data-key="KeyA" aria-label="左移">←</button>
+      <button data-key="KeyS" aria-label="后退">↓</button><button data-key="KeyD" aria-label="右移">→</button>
+    </div>
+      </section>
+      <div class="walk-strip">
+        <button id="walkMenu" class="float" aria-controls="walkNav" aria-expanded="false" title="展开漫游工具"><span id="walkName"></span><i data-icon="ChevronUp"></i></button>
+        <button id="tracking" class="float" title="退出跟随，留在当前位置" hidden><span></span><i data-icon="X"></i></button>
+        <button id="pauseWalk" class="float" aria-label="暂停试走" hidden><i data-icon="Pause"></i><span id="notice"></span></button>
+      </div>
+    </div>
+    <button id="finishMeasure" class="float" hidden>选择两点测距　·　结束测距<i data-icon="X"></i></button>
+  </main>
+  <dialog id="drawer" aria-labelledby="dialog-title">
+    <div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon" id="close" aria-label="关闭"><i data-icon="X"></i></button></div>
+    <div id="sheet"></div>
+  </dialog>
+</body>
+</html>
