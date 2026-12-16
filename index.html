@@ -6,16 +6,20 @@
   <meta name="theme-color" content="#f5f6f2">
   <title>寻迹洛神赋 · 数字博物馆空间评估</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-Bn2TdaDv.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DCQFTT5L.css">
+  <script type="module" crossorigin src="./assets/index-dKFofH_i.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CF4swiPb.css">
 </head>
 <body>
-  <main data-view="orbit" data-art="on">
+  <main data-scheme="existing" data-view="orbit" data-art="on">
     <canvas id="water" aria-hidden="true"></canvas>
     <canvas id="viewport" aria-label="首层展厅现状场景" tabindex="0"></canvas>
     <svg id="overlay" aria-label="展厅与路线"></svg>
     <header>
       <button id="menu" class="float icon" aria-label="菜单" title="菜单" aria-controls="tools" aria-expanded="false"><i data-icon="Menu"></i></button>
+      <div class="float" id="scheme" role="group" aria-label="方案切换">
+        <button data-scheme="existing" aria-pressed="true">现状</button>
+        <button data-scheme="upgrade" aria-pressed="false">升级改造</button>
+      </div>
       <nav class="float" aria-label="预览视角">
         <button data-mode="plan" aria-label="平面俯视" title="平面俯视"><i data-icon="Grid2X2"></i>平面</button>
         <button data-mode="orbit" aria-pressed="true" aria-label="三维俯视" title="三维俯视"><i data-icon="Box"></i>三维</button>
@@ -48,6 +52,7 @@
         <button id="details"><i data-icon="Box"></i>展项细节</button>
         <button id="follow"><i data-icon="Play"></i>图上试走</button>
       </div>
+      <section id="zoneList" aria-label="升级改造分区" hidden></section>
       <div class="toolbox" role="toolbar" aria-label="视图工具">
       <button class="icon" id="select" aria-label="浏览" title="浏览" aria-pressed="true"><i data-icon="MousePointer2"></i></button>
       <button class="icon" id="measure" aria-label="测距" title="在展厅平面测距"><i data-icon="Ruler"></i></button>
@@ -63,6 +68,7 @@
       <div id="options" hidden>
         <button data-layer="quality" title="环境光遮蔽和高光柔化"><i data-icon="Box"></i>精细渲染 · AO</button>
         <button data-layer="primary"><div class="swatch jade"></div>展墙与柱</button>
+        <button data-layer="zoning" hidden><i data-icon="Layers"></i>分区底色</button>
         <button data-layer="exhibits"><i data-icon="Box"></i>现状展项</button>
         <button data-layer="surroundings"><i data-icon="Grid2X2"></i>首层底图</button>
         <button data-layer="adjacent"><div class="swatch silver"></div>CAD 线稿</button>
