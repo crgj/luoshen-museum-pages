@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f5f6f2">
   <title>寻迹洛神赋 · 数字博物馆空间评估</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-dKFofH_i.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CF4swiPb.css">
+  <script type="module" crossorigin src="./assets/index-gHUDNnDl.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-pmY7So8U.css">
 </head>
 <body>
   <main data-scheme="existing" data-view="orbit" data-art="on">
@@ -39,8 +39,13 @@
       </div>
       <div id="metrics"><div><b id="moving"></b>通行</div><div><b id="viewing"></b>观展</div><div><b id="blocked"></b>受阻</div><div><b id="completed"></b>累计离场</div></div>
       <div id="balance"></div><div id="social"><button id="conversation" title="跟随一位交谈中的游客"></button><button id="drawing" title="跟随一位正在使用画台的游客"></button><span id="artworks"></span></div><div id="rooms"></div>
-      <small>双击人像或点击交谈、画台人数跟随游客。橙色脚圈表示排队或受阻。</small>
-      <details><summary>仿真假设与限制</summary><p>初始游客分散在馆内。G 离场后从 A 补入，入口满时在馆外等候。按 A → B → C → 回 B → D → E → F → G 参观。C 共用一扇门，优先出厅，分批进入。步速约 0.76–1.32 米/秒，单次停留 8–105 秒。</p><p>交谈与画台操作人数计入观展。等候放行满 2 秒或连续两次每秒净移动不足 0.18 米记为受阻，通行数含短暂停顿。模型参数未经实测校准，仅用于方案比较，不能据此核定容量。</p></details>
+      <section id="participation" hidden>
+        <label for="gateRate">面部采集门 <span>成人参与率 <output id="rateLabel"></output></span></label>
+        <input id="gateRate" type="range" min="0" max="100" step="5">
+        <div><button id="joinGate" title="跟随正在参与的虚拟游客"></button><span id="gateStats"></span></div>
+      </section>
+      <small>双击人像或点击互动人数可跟随游客。橙色脚圈表示排队或受阻。</small>
+      <details><summary>仿真假设与限制</summary><p>初始游客分散在馆内。G 离场后从 A 补入，入口满时在馆外等候。按 A → B → C → 回 B → D → E → F → G 参观。C 共用一扇门，优先出厅，分批进入。步速约 0.76–1.32 米/秒，展区停留 8–105 秒。</p><p id="upgradeAssumptions" hidden></p><p>交谈和装置互动计入观展。等候放行满 2 秒或连续两次每秒净移动不足 0.18 米记为受阻，通行数含短暂停顿。模型参数未经实测校准，仅用于方案比较，不能据此核定容量。</p></details>
     </aside>
     <aside id="tools" class="float" aria-label="展馆菜单" hidden>
       <section class="intro">
@@ -92,6 +97,36 @@
       <div><button id="prevRef" aria-label="上张照片">‹</button><span id="refName"></span>
       <button id="nextRef" aria-label="下张照片">›</button><button id="hideRef" aria-label="隐藏对照照片">×</button></div>
     </aside>
+    <div id="entryMode" role="group" aria-labelledby="cloudName" hidden><button aria-pressed="false" data-tone="day">亮场</button><button aria-pressed="true" data-tone="night">暗场</button><button id="stirSilk"><i data-icon="Wind"></i>拂动轻纱</button></div>
+    <div id="luoViews" role="group" aria-label="洛水之原取景" hidden>
+      <button data-luo="B">入口</button>
+      <button data-luo="luoFan" aria-label="圆柱全息洛神">圆柱</button><button data-luo="luoSide" aria-label="方柱全息洛神">方柱</button>
+      <button data-luo="luoPads" aria-label="观演位外观">观演位</button>
+    </div>
+    <section id="recitalViews" aria-labelledby="recitalName" hidden>
+      <form id="readVerse" hidden>
+        <p>选一句，大声读给洛神</p>
+        <strong>翩若惊鸿　婉若游龙</strong>
+        <div><input maxlength="24" aria-label="输入诗句" placeholder="输入其中一句" autocomplete="off"><button>送出</button></div>
+        <button id="readAloud" type="button" hidden>本机语音诵读</button>
+        <small role="status"></small>
+      </form>
+      <div role="group" aria-label="诵读体验">
+        <button data-recital="live">现场人流</button>
+        <button data-recital="detail">装置近景</button>
+        <button data-recital="demo">双人合诵</button>
+        <button data-recital="trial">我来试读</button>
+      </div>
+    </section>
+    <div id="devices" hidden>
+      <button id="deviceToggle" aria-controls="deviceList" aria-expanded="false"><i data-icon="Boxes"></i>互动装置<i data-icon="ChevronUp"></i></button>
+      <div id="deviceList" role="group" aria-label="互动装置列表" hidden></div>
+    </div>
+    <aside id="gateNotice" hidden>
+      <strong><span data-device-title="faceGate"></span> · 面部采集门</strong>
+      自愿参与，您也可以直接通行。参与者同意后，多角度拍摄面部影像。经另行授权，您的形象可融入展厅人物画面。
+      <small>当前为仿真演示，不拍摄、不保存真人影像。</small>
+    </aside>
     <div id="display" class="float">
       <button id="realLight" aria-pressed="true" title="展厅灯光、投影色光和实时阴影"><i data-icon="Sun"></i>真实光照<span class="switch"></span></button>
       <button id="art" aria-pressed="true" title="切换牡丹投影和环幕金色画面"><i data-icon="Sparkles"></i><span>艺术复原</span></button>
@@ -118,6 +153,53 @@
     </div>
     <button id="finishMeasure" class="float" hidden>选择两点测距　·　结束测距<i data-icon="X"></i></button>
   </main>
+  <dialog id="gateView" aria-labelledby="gateTitle">
+    <div class="gate-head">
+      <div><small>入口弧廊　 /　面部采集门</small><h2 id="gateTitle" data-device-title="faceGate"></h2></div>
+      <div class="gate-tabs" role="group" aria-label="装置展示">
+        <button data-stage="design">整体设计</button>
+        <button data-stage="capture">采集过程</button>
+        <button data-stage="result">效果展示</button>
+      </div>
+      <button class="icon" id="closeGate" aria-label="关闭装置展示"><i data-icon="X"></i></button>
+    </div>
+    <div class="gate-body">
+      <div class="gate-stage">
+        <canvas aria-label="面部采集门独立三维模型，可拖动旋转"></canvas>
+        <div class="gate-detail" data-section="design"><button data-detail="stone">石纹特写</button></div>
+        <div class="gate-hint" data-section="design">拖动旋转　·　滚轮或双指缩放</div>
+        <div data-section="capture" id="sequenceName"></div>
+        <div id="portrait" data-section="result">
+          <img id="originalImage" alt="洛神角色原图" draggable="false"><img id="composite" alt="虚构访客的洛神扮相" draggable="false"><i id="divider"></i>
+        </div>
+      </div>
+      <div class="gate-info">
+        <section data-section="design">
+          <h3>隐于山色</h3>
+          <p>沿蓝绸下的青绿山水前行，光掠过堆绣的山脊。弧廊尽头，一道柔光沿细磨黑石门框转过圆角，勾出入口。</p>
+          <p>三处镜头收进横梁和两侧门柱的暗缝。访客可自愿参与，也可直接通过。</p>
+          <div class="gate-actions"><button id="reveal">显示镜头</button><button id="entryWalk">到门前查看<i data-icon="ChevronRight"></i></button></div>
+          <small>极简黑石门框、堆绣墙面和风动绸带为当代展陈提案。材质、照度和悬挂位置待打样复核。</small>
+        </section>
+        <section data-section="capture">
+          <h3>一位访客通过入口</h3>
+          <ol id="gateSteps"><li>阅读提示，自愿参加</li><li>进入柔光区</li><li>多角度采集</li><li>完成后继续参观</li></ol>
+          <div id="samples"></div>
+          <div class="gate-actions"><button id="playGate">播放</button><input type="range" id="timeline" aria-label="演示进度" min="0" max="1000" value="0"></div>
+          <small>人流面板可调成人参与率，儿童直接通行。</small>
+        </section>
+        <section data-section="result">
+          <h3>在画中遇见自己</h3>
+          <p>经访客单独授权，未来可将其面部形象融入展厅影像。拖动画面，看看同一位访客在洛水月色下的洛神扮相。</p>
+          <div class="source-card"><div class="sample-face" id="sourceFace"></div><div>虚构访客<small>与采集演示使用同一位示例人物</small></div></div>
+          <input type="range" id="comparison" aria-label="对比原画与合成效果" min="0" max="100" value="100">
+          <div class="gate-actions"><button id="original">角色原图</button><button id="combined">访客入画</button></div>
+          <small>云髻、金簪与珠饰取意《洛神赋》和洛阳西朱村曹魏墓石楬。ImageGen 生成的扮相仅作演示。</small>
+        </section>
+      </div>
+    </div>
+    <div class="gate-foot"><i data-icon="Info"></i>仅用虚拟人物演示，不启用摄像头，不采集或存储真人影像。</div>
+  </dialog>
   <dialog id="drawer" aria-labelledby="dialog-title">
     <div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon" id="close" aria-label="关闭"><i data-icon="X"></i></button></div>
     <div id="sheet"></div>
