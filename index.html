@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f5f6f2">
   <title>寻迹洛神赋 · 数字博物馆空间评估</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-DduhqGFS.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-pmY7So8U.css">
+  <script type="module" crossorigin src="./assets/index-CT4a_S0Q.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BybFXPBF.css">
 </head>
 <body>
   <main data-scheme="existing" data-view="orbit" data-art="on">
@@ -52,6 +52,7 @@
         <div><small>寻迹洛神赋　/　3# 楼</small><h1>一层展馆现状</h1></div>
         <button id="compass" title="恢复默认朝向" aria-label="恢复默认朝向"><svg id="axis" viewBox="0 0 110 110"></svg></button>
       </section>
+      <button id="openAlbum" class="fold" aria-haspopup="dialog" aria-controls="album"><i data-icon="Play"></i>动画画册<small>升级改造</small><i data-icon="ChevronRight"></i></button>
       <div class="tour">
         <button id="guide"><i data-icon="Route"></i>参观动线</button>
         <button id="details"><i data-icon="Box"></i>展项细节</button>
@@ -98,15 +99,46 @@
       <button id="nextRef" aria-label="下张照片">›</button><button id="hideRef" aria-label="隐藏对照照片">×</button></div>
     </aside>
     <div id="entryMode" role="group" aria-labelledby="cloudName" hidden><button aria-pressed="false" data-tone="day">亮场</button><button aria-pressed="true" data-tone="night">暗场</button><button id="stirSilk"><i data-icon="Wind"></i>拂动轻纱</button></div>
+    <div id="stoneBar" role="group" aria-label="龙门回响光幕互动" hidden>
+      <button data-stone="F">现场人流</button>
+      <button data-stone="echo">三环演示</button>
+      <button data-stone="lotus">地投</button>
+      <button data-stone="terrace" title="查看沿墙石台与游客活动区">石台</button>
+      <button data-stone="carving">石窟</button>
+      <button data-stone="goddess">洛神</button>
+      <button id="splitStone" aria-pressed="false">分层</button>
+      <button id="awaken">扬袖</button>
+    </div>
+    <div id="poetryBar" role="group" aria-label="洛水雅集互动" hidden>
+      <button data-poem="poetry">全景</button>
+      <button data-poem="verse">字影</button>
+      <button data-poem="ripple">踏波</button>
+      <button data-poem="resonance">清歌回响</button>
+      <button data-poem="within" hidden>入镜</button>
+      <button id="sing" hidden>试吟</button>
+      <button id="shout" title="模拟大声呼喊，切换下一组镜中诗句" hidden>呼喊</button>
+      <button id="listen" aria-pressed="false" hidden>开麦</button>
+      <button id="wave" title="面向墙面挥手，也可直接点按墙面或地面">挥袖接诗</button>
+    </div>
+    <div id="scrollBar" role="group" aria-label="丹青流影环幕放映" hidden>
+      <button id="scrollPause" aria-label="暂停放映"><i data-icon="Pause"></i></button>
+      <div id="scrollActs"></div>
+      <button id="scrollSeat" aria-pressed="false">入座</button>
+      <button id="scrollLaser" aria-pressed="true">激光</button>
+      <small id="scrollError" hidden>视频加载失败，正在显示静帧</small>
+    </div>
     <div id="luoViews" role="group" aria-label="洛水之原取景" hidden>
       <button data-luo="B">入口</button>
       <button data-luo="luoFan" aria-label="圆柱全息洛神">圆柱</button><button data-luo="luoSide" aria-label="方柱全息洛神">方柱</button>
       <button data-luo="luoPads" aria-label="观演位外观">观演位</button>
+      <div id="padFeedback" hidden>
+        <span role="status"></span><progress max="1" value="0" aria-label="站定进度"></progress>
+      </div>
     </div>
     <section id="recitalViews" aria-labelledby="recitalName" hidden>
       <form id="readVerse" hidden>
-        <p>选一句，大声读给洛神</p>
-        <strong>翩若惊鸿　婉若游龙</strong>
+        <p>点选一句代读，或自行输入</p>
+        <div id="verseChoices" role="group" aria-label="点选代读"></div>
         <div><input maxlength="24" aria-label="输入诗句" placeholder="输入其中一句" autocomplete="off"><button>送出</button></div>
         <button id="readAloud" type="button" hidden>本机语音诵读</button>
         <small role="status"></small>
@@ -122,6 +154,11 @@
       <button id="deviceToggle" aria-controls="deviceList" aria-expanded="false"><i data-icon="Boxes"></i>互动装置<i data-icon="ChevronUp"></i></button>
       <div id="deviceList" role="group" aria-label="互动装置列表" hidden></div>
     </div>
+    <aside id="deviceNotice" role="status" aria-live="polite" aria-atomic="true" hidden>
+      <div><strong></strong><span></span></div>
+      <p></p>
+      <button type="button" aria-label="收起装置说明"><i data-icon="X"></i></button>
+    </aside>
     <aside id="gateNotice" hidden>
       <strong><span data-device-title="faceGate"></span> · 面部采集门</strong>
       自愿参与，您也可以直接通行。参与者同意后，多角度拍摄面部影像。经另行授权，您的形象可融入展厅人物画面。
@@ -136,6 +173,7 @@
       <section id="walkNav" class="float" hidden>
         <canvas id="minimap" width="560" height="280" aria-label="漫游位置"></canvas>
         <div id="stations"></div>
+        <button id="walkRoute" hidden>全程试走</button>
         <div class="walk-actions">
           <button id="showRef" hidden>现场照片</button>
           <select id="veil" aria-label="纱幕画面" hidden><option value="0">纱幕 · 轮播</option><option value="1">文字投影</option><option value="2">流光投影</option></select><select id="film" aria-label="环幕画面" hidden><option value="gold">金色光影</option><option value="landscape">山水长卷</option><option value="stars">星空</option></select>
@@ -149,6 +187,7 @@
         <button id="walkMenu" class="float" aria-controls="walkNav" aria-expanded="false" title="展开漫游工具"><span id="walkName"></span><i data-icon="ChevronUp"></i></button>
         <button id="tracking" class="float" title="退出跟随，留在当前位置" hidden><span></span><i data-icon="X"></i></button>
         <button id="pauseWalk" class="float" aria-label="暂停试走" hidden><i data-icon="Pause"></i><span id="notice"></span></button>
+        <button id="walkAgain" class="float" hidden><i data-icon="RotateCcw"></i>再走一次</button>
       </div>
     </div>
     <button id="finishMeasure" class="float" hidden>选择两点测距　·　结束测距<i data-icon="X"></i></button>
@@ -203,6 +242,23 @@
   <dialog id="drawer" aria-labelledby="dialog-title">
     <div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon" id="close" aria-label="关闭"><i data-icon="X"></i></button></div>
     <div id="sheet"></div>
-  </dialog>
+  </dialog>
+  <section id="album" role="dialog" aria-modal="true" aria-label="寻迹洛神赋动画画册" hidden>
+    <canvas id="albumCover" aria-hidden="true"></canvas>
+    <div class="albumShading"></div>
+    <div class="albumHeading">
+      <label><span id="albumNumber"></span><span id="albumZone"></span><i data-icon="ChevronUp"></i><select id="albumIndex" aria-label="画册目录"></select></label>
+      <button id="albumClose" aria-label="退出画册" title="退出画册 (Esc)"><i data-icon="X"></i></button>
+    </div>
+    <div class="albumPage" aria-live="polite"><h2></h2><p></p><blockquote></blockquote></div>
+    <svg id="albumMap" viewBox="-30.5 -12 62 32" role="img" aria-label="展厅位置"></svg>
+    <div class="albumTransport">
+      <button id="albumPrev" aria-label="上一页"><i data-icon="ChevronRight"></i></button>
+      <button id="albumPlay" aria-label="暂停"></button>
+      <button id="albumNext" aria-label="下一页"><i data-icon="ChevronRight"></i></button>
+    </div>
+    <button id="albumRoam"><i data-icon="Footprints"></i>在此漫游</button>
+    <progress max="1" value="0" aria-label="画册进度"></progress>
+  </section>
 </body>
 </html>
