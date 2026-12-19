@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#f5f6f2">
   <title>寻迹洛神赋 · 数字博物馆空间评估</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-BRD5vAqW.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-y-nhex9_.css">
+  <script type="module" crossorigin src="./assets/index-B1hcD0PJ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DNWENmXa.css">
 </head>
 <body>
   <main data-scheme="existing" data-view="orbit" data-art="on">
@@ -20,6 +20,10 @@
         <button data-scheme="existing" aria-pressed="true">现状</button>
         <button data-scheme="upgrade" aria-pressed="false">升级改造</button>
       </div>
+      <div class="float" id="floors" role="group" aria-label="升级版楼层">
+        <button data-storey="1" aria-pressed="true">一层</button>
+        <button data-storey="2" aria-pressed="false">二层</button>
+      </div>
       <nav class="float" aria-label="预览视角">
         <button data-mode="plan" aria-label="平面俯视" title="平面俯视"><i data-icon="Grid2X2"></i>平面</button>
         <button data-mode="orbit" aria-pressed="true" aria-label="三维俯视" title="三维俯视"><i data-icon="Box"></i>三维</button>
@@ -28,6 +32,61 @@
       <button id="population" class="float" aria-expanded="false" aria-label="人群仿真" aria-controls="crowdPanel" title="人群仿真"><i data-icon="UsersRound"></i><span>80 人</span></button>
       <button id="clean" class="float icon" aria-label="隐藏界面" title="隐藏界面 (H)"><i data-icon="EyeOff"></i></button>
     </header>
+    <section id="upper" hidden aria-label="二层观演空间">
+      <div id="upperHit" tabindex="0" aria-label="拖动环顾，漫游时用方向键或 WASD 移动"></div>
+      <div id="upperPins"></div>
+      <button id="stagePlay" hidden aria-label="播放演出"><span aria-hidden="true">▶</span>播放演出</button>
+      <div id="upperReadout"></div>
+      <div id="upperTools" class="float">
+        <button id="openPlay" title="第四幕与第五幕三维排演">观看演出</button>
+        <button id="upperBack">返回俯视图</button>
+        <select id="upperRooms" aria-label="进入二层房间"><option value="" disabled selected>选择漫游位置</option></select>
+        <button id="upperFit" title="恢复视角 (R)">复位</button>
+        <button id="upperNotes" aria-expanded="false" aria-controls="upperData">图纸</button>
+      </div>
+      <div id="upperData" hidden class="float">
+        <h2>二层 · 体验式观演大厅</h2>
+        <p id="upperFacts"></p>
+        <p>按 3# 楼建筑竣工图绘制，结构及精装平面图校核柱位。地面分区依据标高点和墙线，交界暂未细化坡道或踏步。高差较大处请通过位置菜单切换。</p>
+        <p>金色为鼓阵和机械平面图位，虚线为高位隔墙。楼梯与电梯仅标示平面位置，未接入跨层通行和客流模拟。</p>
+      </div>
+      <section id="play" hidden aria-label="第四幕与第五幕三维排演">
+        <span id="playHint" hidden></span>
+        <button id="cameraHome" title="恢复默认镜头" aria-label="恢复默认镜头" hidden>复位</button>
+        <button id="soundStart" hidden>▶　有声播放</button>
+        <div class="play-head">
+          <button id="exitPlay">‹　返回二层</button>
+          <div class="play-angles" role="group" aria-label="演出机位">
+            <button data-camera="auto" aria-pressed="true">导播</button><button data-camera="house">观众席</button><button data-camera="plan">俯视</button>
+          </div>
+          <button id="playInfo" aria-expanded="false" aria-controls="program">演出说明</button>
+        </div>
+        <aside id="program" hidden>
+          <button id="closePlayInfo" aria-label="收起说明">×</button>
+          <span>寻迹洛神赋　 /　排演手记</span>
+          <h2></h2><p></p><img alt="升级方案中的演出意向"><small>方案意向图　·　非现场记录</small>
+          <h3>剧本与空间</h3>
+          <p>第四幕沿投影水脉顺时针传觞。第五幕将地面光路延展为 2 米宽的 T 台，演员在前端停留 3 秒。全程沿用二层建筑模型。</p>
+          <p>5 分 14 秒为试排时长。舞台采用三维高斯演员。走位、观众、灯位和机位为示意。部分对白依剧本补写，男女声由本机合成。宫殿投影为舞台创作，秦、魏晋、隋纹样暂拟。广场仅作影像预演。</p>
+          <small>据第四、第五幕升级方案 8 页版及 20261215 文稿编排</small>
+        </aside>
+        <div class="play-foot">
+          <div class="play-copy"><div id="playChapter"></div><div id="playCaption"></div></div>
+          <div class="play-line"><input id="playSeek" type="range" min="0" step=".05" value="0" aria-label="演出进度"></div>
+          <div class="play-bar">
+            <button id="playRun" aria-label="播放"></button><span id="playTime"></span>
+            <button id="playPrev" aria-label="上一段">‹</button>
+            <select id="playList" aria-label="演出段落"></select>
+            <button id="playNext" aria-label="下一段">›</button>
+            <button id="playSound">开声音</button><button id="playRate">1×</button>
+          </div>
+        </div>
+      </section>
+      <div id="upperPad">
+        <button data-step="KeyW" aria-label="前进">↑</button><button data-step="KeyA" aria-label="向左">←</button>
+        <button data-step="KeyS" aria-label="后退">↓</button><button data-step="KeyD" aria-label="向右">→</button>
+      </div>
+    </section>
     <aside id="crowdPanel" class="float" aria-label="人群仿真设置" hidden>
       <div class="control-row"><h2>人群仿真</h2><button id="empty" aria-pressed="false">空馆</button></div>
       <div class="control-row"><label for="count">目标人数</label><div><input id="count" aria-label="在馆人数" type="number" min="10" max="600" value="80"> 人</div></div>
@@ -45,7 +104,7 @@
         <div><button id="joinGate" title="跟随正在参与的虚拟游客"></button><span id="gateStats"></span></div>
       </section>
       <small>双击人像或点击互动人数可跟随游客。橙色脚圈表示排队或受阻。</small>
-      <details><summary>仿真假设与限制</summary><p>初始游客分散在馆内。G 离场后从 A 补入，入口满时在馆外等候。按 A → B → C → 回 B → D → E → F → G 参观。C 共用一扇门，优先出厅，分批进入。步速约 0.76–1.32 米/秒，展区停留 8–105 秒。</p><p id="upgradeAssumptions" hidden></p><p>交谈和装置互动计入观展。等候放行满 2 秒或连续两次每秒净移动不足 0.18 米记为受阻，通行数含短暂停顿。模型参数未经实测校准，仅用于方案比较，不能据此核定容量。</p></details>
+      <details><summary>仿真假设与限制</summary><p>初始游客分散在馆内。<span id="lastDoor">从 G 离场</span>后从 A 补入，入口满时在馆外等候。按 A → B → C → 回 B → D → E → F → G 参观。C 共用一扇门，优先出厅，分批进入。步速约 0.76–1.32 米/秒，展区停留 8–105 秒。</p><p id="upgradeAssumptions" hidden></p><p>交谈和装置互动计入观展。等候放行满 2 秒或连续两次每秒净移动不足 0.18 米记为受阻，通行数含短暂停顿。模型参数未经实测校准，仅用于方案比较，不能据此核定容量。</p></details>
     </aside>
     <aside id="tools" class="float" aria-label="展馆菜单" hidden>
       <section class="intro">
@@ -98,7 +157,24 @@
       <div><button id="prevRef" aria-label="上张照片">‹</button><span id="refName"></span>
       <button id="nextRef" aria-label="下张照片">›</button><button id="hideRef" aria-label="隐藏对照照片">×</button></div>
     </aside>
-    <div id="entryMode" role="group" aria-labelledby="cloudName" hidden><button aria-pressed="false" data-tone="day">亮场</button><button aria-pressed="true" data-tone="night">暗场</button><button id="stirSilk"><i data-icon="Wind"></i>拂动轻纱</button></div>
+    <div id="entryMode" role="group" aria-labelledby="cloudName" hidden><button aria-pressed="false" data-tone="day">亮场</button><button aria-pressed="true" data-tone="night">暗场</button><button id="stirSilk"><i data-icon="Wind"></i>拂动轻纱</button><button id="claimBook" data-book>领取护照</button></div>
+    <div id="returnBar" role="group" aria-label="洛水归航" hidden>
+      <button data-return="passport">售卖亭</button>
+      <button data-return="prints">小像</button>
+      <button data-return="gifts">文创</button>
+      <button data-book>寻迹护照</button>
+      <button data-return="arcade">左廊</button>
+      <button data-return="west">出口</button>
+    </div>
+    <dialog id="travelBook" aria-labelledby="bookTitle">
+      <button class="book-close" aria-label="关闭护照">×</button>
+      <small>寻迹洛神赋 · 洛水归航</small>
+      <h2 id="bookTitle">寻迹护照</h2>
+      <p class="book-summary" aria-live="polite"></p>
+      <div class="seals"></div>
+      <button class="book-action">模拟扫码领取</button>
+      <footer>入口领照　·　五区打卡　·　集齐五印　·　兑换纪念<br>二楼观演与户外掌灯可自由选择。<br>本地演示，刷新后重置。扫码核验与礼品兑换待接入。</footer>
+    </dialog>
     <div id="stoneBar" role="group" aria-label="龙门回响光幕互动" hidden>
       <button data-stone="F">现场人流</button>
       <button data-stone="echo">三环演示</button>
