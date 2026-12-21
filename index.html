@@ -6,10 +6,31 @@
   <meta name="theme-color" content="#f5f6f2">
   <title>寻迹洛神赋 · 数字博物馆空间评估</title>
   <link rel="icon" href="data:,">
-  <script type="module" crossorigin src="./assets/index-CfMoxFdr.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DNWENmXa.css">
+  <style>#sceneProgress{z-index:1500;pointer-events:none;color:#f7eacb;background:#040f1654;place-items:center;display:grid;position:fixed;inset:0}#sceneProgress[hidden]{display:none}#sceneProgress section{background:linear-gradient(115deg,#0a252bf7,#10212af7);border:1px solid #d5b78166;border-radius:14px;grid-template-columns:1fr auto;align-items:center;gap:14px 20px;width:min(340px,86vw);padding:24px 26px 19px;display:grid;box-shadow:0 14px 65px #0005}#sceneProgress strong{letter-spacing:.075em;font:600 18px/1.4 Songti SC,SimSun,serif}#sceneProgress b{color:#eac694;font-variant-numeric:tabular-nums;font:18px/1.4 Georgia,serif}#sceneProgress span{color:#bfd5d2;letter-spacing:.08em;grid-column:1/-1;font-size:12px}#sceneProgress progress{appearance:none;background:#345056;border:0;border-radius:3px;grid-column:1/-1;width:100%;height:4px;overflow:hidden}#sceneProgress progress::-webkit-progress-bar{background:#345056}#sceneProgress progress::-webkit-progress-value{background:linear-gradient(90deg,#bf904e,#ffe6b6)}#sceneProgress progress::-moz-progress-bar{background:#edc98d}#sceneProgress span:before{content:"";vertical-align:middle;border:1.5px solid #b3cece44;border-top-color:#fdd595;border-radius:50%;width:9px;height:9px;margin:-2px 9px 0 0;animation:1s linear infinite scene-loading;display:inline-block}@keyframes scene-loading{to{transform:rotate(1turn)}}@media (prefers-reduced-motion:reduce){#sceneProgress span:before{animation:none}}#sceneProgress[data-start]{pointer-events:auto;background:#091e24}#sceneProgress section{position:relative;overflow:hidden}#sceneProgress section:after{content:"";will-change:transform;background:linear-gradient(90deg,#0000,#ffe0a4,#0000);width:42%;height:2px;animation:1.45s linear infinite loading-glide;position:absolute;bottom:0;left:0}#sceneProgress[data-error] section:after{display:none}#sceneProgress a{color:#ffe1aa}@keyframes loading-glide{0%{transform:translate(-100%)}to{transform:translate(240%)}}@media (prefers-reduced-motion:reduce){#sceneProgress section:after{animation:none}}</style>
+  <script type="module" crossorigin src="./assets/index-BDf01wr4.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BPo9oXMz.css">
 </head>
 <body>
+  <div id="sceneProgress" data-start role="status" aria-live="polite" aria-atomic="true">
+    <section>
+      <strong>寻迹洛神赋</strong><b>3%</b>
+      <progress max="100" value="3" aria-label="场景加载进度"></progress>
+      <span>正在载入三维程序</span>
+      <a href="" hidden onclick="location.reload();return false">重新载入</a>
+    </section>
+  </div>
+  <script>
+    // This must also work if the bundled module never reaches its first line.
+    function bootError(event) {
+      const panel=document.getElementById('sceneProgress')
+      if(!panel.hasAttribute('data-start')||event.target!==window&&event.target.tagName!=='SCRIPT')return
+      panel.dataset.error=''
+      panel.querySelector('span').textContent='启动未完成，请重新载入'
+      panel.querySelector('a').hidden=false
+    }
+    window.addEventListener('error',bootError,true)
+    window.addEventListener('unhandledrejection',bootError)
+  </script>
   <main data-scheme="existing" data-view="orbit" data-art="on">
     <canvas id="water" aria-hidden="true"></canvas>
     <canvas id="viewport" aria-label="首层展厅现状场景" tabindex="0"></canvas>
@@ -20,10 +41,11 @@
         <button data-scheme="existing" aria-pressed="true">现状</button>
         <button data-scheme="upgrade" aria-pressed="false">升级改造</button>
       </div>
-      <div class="float" id="floors" role="group" aria-label="升级版楼层">
+      <div class="float" id="floors" role="group" aria-label="楼层">
         <button data-storey="1" aria-pressed="true">一层</button>
         <button data-storey="2" aria-pressed="false">二层</button>
       </div>
+      <button class="float" id="wholeTour" title="从 A 入口穿过一楼展区，经 G 上二楼">全馆漫游</button>
       <nav class="float" aria-label="预览视角">
         <button data-mode="plan" aria-label="平面俯视" title="平面俯视"><i data-icon="Grid2X2"></i>平面</button>
         <button data-mode="orbit" aria-pressed="true" aria-label="三维俯视" title="三维俯视"><i data-icon="Box"></i>三维</button>
@@ -37,7 +59,30 @@
       <div id="upperPins"></div>
       <button id="stagePlay" hidden aria-label="播放演出"><span aria-hidden="true">▶</span>播放演出</button>
       <div id="upperReadout"></div>
+      <div id="siteProgress" class="float" hidden>
+        <span id="siteCaption"></span>
+        <input type="range" id="siteSeek" min="0" step=".05" value="0" aria-label="沿实拍路线定位">
+        <span id="siteClip"></span>
+      </div>
+      <div class="float" id="actBar" hidden>
+        <button id="actPause">暂停</button>
+        <label id="chapter"><strong id="actName"></strong> ▾<select id="actSelect" aria-label="选择现状演出片段"></select></label>
+        <span id="actSource"></span>
+        <input type="range" id="actSeek" min="0" max="90" step=".05" value="0" aria-label="现状演出时间">
+        <time id="actClock"></time>
+        <select id="actTrack" aria-label="演出声音与时长" title="原声节选 90 秒 · 原声全段按录像 02 至 23 顺序播放">
+          <option value="short">原声节选</option>
+          <option value="full">原声全段</option>
+          <option value="music">纯音乐</option>
+        </select>
+        <button id="actNear" aria-pressed="false" title="自动跟随舞台上的三维演员">近景</button>
+        <audio id="fieldSound" preload="none"></audio>
+        <button id="actAudio" aria-pressed="false" title="开启演出声音">开声</button>
+        <button id="actClose">退出演出</button>
+      </div>
       <div id="upperTools" class="float">
+        <button id="siteShow" hidden title="按实拍顺序观看九段三维演出">▶ 现状演出</button>
+        <button id="siteTour" hidden>沿实拍走</button>
         <button id="openPlay" title="第四幕与第五幕三维排演">观看演出</button>
         <button id="upperBack">返回俯视图</button>
         <select id="upperRooms" aria-label="进入二层房间"><option value="" disabled selected>选择漫游位置</option></select>
@@ -47,8 +92,17 @@
       <div id="upperData" hidden class="float">
         <h2>二层 · 体验式观演大厅</h2>
         <p id="upperFacts"></p>
-        <p>按 3# 楼建筑竣工图绘制，结构及精装平面图校核柱位。地面分区依据标高点和墙线，交界暂未细化坡道或踏步。高差较大处请通过位置菜单切换。</p>
-        <p>金色为鼓阵和机械平面图位，虚线为高位隔墙。楼梯与电梯仅标示平面位置，未接入跨层通行和客流模拟。</p>
+        <div id="upperDrawing">
+          <p>按 3# 楼建筑竣工图绘制，结构及精装平面图校核柱位。地面分区依据标高点和墙线，交界暂未细化坡道或踏步。高差较大处请通过位置菜单切换。</p>
+          <p>金色为鼓阵和机械平面图位，虚线为高位隔墙。楼梯与电梯仅标示平面位置，未接入跨层通行和客流模拟。</p>
+        </div>
+        <div id="siteNotes" hidden>
+          <p>视频 01 和 24 的点阵灯墙、扶手和门廊相互对应，推定同走西侧楼梯。竣工图标注西侧为散场厅，东侧为入场厅。</p>
+          <p>按 5 号梯剖面分为 13、13、17 级。总平面为弧梯，模拟按实拍近似为直跑折返。首层坡度、舞美高度和机械开度均为估算。</p>
+          <p>金线经左前门进入石窟，从右后门回场，青线指向下楼处。演出从西梯入场。默认原声节选 90 秒，可切换至录像 02 至 23 的全段原声。舞台动作按章节模拟。龙门世遗采用墙面造型与投影映射。浮雕厚度、演员动作、饰面和灯具配光为推定。</p>
+          <p id="siteQuality"></p>
+          <label><input type="checkbox" id="superSample"> 精细渲染 · 最高 4 倍像素（适合静帧）</label>
+        </div>
       </div>
       <section id="play" hidden aria-label="第四幕与第五幕三维排演">
         <span id="playHint" hidden></span>
@@ -70,6 +124,7 @@
           <p>5 分 14 秒为试排时长。舞台采用三维高斯演员。走位、观众、灯位和机位为示意。部分对白依剧本补写，男女声由本机合成。宫殿投影为舞台创作，秦、魏晋、隋纹样暂拟。广场仅作影像预演。</p>
           <small>据第四、第五幕升级方案 8 页版及 20261215 文稿编排</small>
         </aside>
+        <nav id="playMarks" aria-label="精彩段落"></nav>
         <div class="play-foot">
           <div class="play-copy"><div id="playChapter"></div><div id="playCaption"></div></div>
           <div class="play-line"><input id="playSeek" type="range" min="0" step=".05" value="0" aria-label="演出进度"></div>
@@ -159,12 +214,17 @@
     </aside>
     <div id="entryMode" role="group" aria-labelledby="cloudName" hidden><button aria-pressed="false" data-tone="day">亮场</button><button aria-pressed="true" data-tone="night">暗场</button><button id="stirSilk"><i data-icon="Wind"></i>拂动轻纱</button><button id="claimBook" data-book>领取护照</button></div>
     <div id="returnBar" role="group" aria-label="洛水归航" hidden>
+      <button data-return="workshop">研学桌</button>
+      <button data-return="stationery">诗笺</button>
+      <button data-return="figurine">手办</button>
+      <button data-return="redeem">兑礼</button>
       <button data-return="passport">售卖亭</button>
       <button data-return="prints">小像</button>
       <button data-return="gifts">文创</button>
       <button data-book>寻迹护照</button>
       <button data-return="arcade">左廊</button>
       <button data-return="west">出口</button>
+      <button data-return="souvenir">礼品区</button>
     </div>
     <dialog id="travelBook" aria-labelledby="bookTitle">
       <button class="book-close" aria-label="关闭护照">×</button>
@@ -264,6 +324,7 @@
         <button id="tracking" class="float" title="退出跟随，留在当前位置" hidden><span></span><i data-icon="X"></i></button>
         <button id="pauseWalk" class="float" aria-label="暂停试走" hidden><i data-icon="Pause"></i><span id="notice"></span></button>
         <button id="walkAgain" class="float" hidden><i data-icon="RotateCcw"></i>再走一次</button>
+        <button id="toUpper" class="float" hidden>继续上二楼</button>
       </div>
     </div>
     <button id="finishMeasure" class="float" hidden>选择两点测距　·　结束测距<i data-icon="X"></i></button>
